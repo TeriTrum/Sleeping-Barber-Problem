@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Sleeping Barber - Semaphore, Mutex & FIFO</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>💈 Mô phỏng Bài toán Người thợ cắt tóc (Sleeping Barber)</h1>
+            <p>Cơ chế đồng bộ hóa Hệ điều hành: <strong>Counting Semaphore</strong> • <strong>Mutex Lock</strong> •
+                <strong>Hàng đợi FIFO</strong></p>
+        </header>
+
+        <!-- Bảng điều khiển -->
+        <section class="controls card">
+            <div class="btn-group">
+                <button id="btnAddOne" class="btn primary">+ Thêm 1 Khách</button>
+                <button id="btnAddBurst" class="btn warning">+ Thêm 5 Khách liên tiếp</button>
+                <button id="btnAuto" class="btn secondary">Tự động sinh khách: TẮT</button>
+            </div>
+            <div class="config-group">
+                <label>Số ghế chờ: <input type="number" id="inputChairs" value="4" min="1" max="10"></label>
+                <label>Thời gian cắt (ms): <input type="number" id="inputSpeed" value="3500" step="500" min="1000"
+                        max="10000"></label>
+                <button id="btnApply" class="btn dark">Áp dụng</button>
+            </div>
+        </section>
+
+        <!-- Trạng thái Semaphore & Mutex -->
+        <section class="sync-panel">
+            <div class="sync-box">
+                <span class="label">Mutex (accessSeats)</span>
+                <span id="mutexVal" class="value unlocked">1 (UNLOCKED)</span>
+            </div>
+            <div class="sync-box">
+                <span class="label">Sem: Customers (Khách chờ)</span>
+                <span id="semCustomersVal" class="value">0</span>
+            </div>
+            <div class="sync-box">
+                <span class="label">Sem: Barber (Thợ sẵn sàng)</span>
+                <span id="semBarberVal" class="value">0</span>
+            </div>
+            <div class="sync-box">
+                <span class="label">Ghế trống (freeSeats)</span>
+                <span id="freeSeatsVal" class="value">4 / 4</span>
+            </div>
+        </section>
+
+        <!-- Khu vực mô phỏng trực quan -->
+        <main class="shop-floor">
+            <!-- Khu vực thợ cắt tóc -->
+            <div class="barber-zone card">
+                <h2>Ghế Cắt Tóc (Critical Section)</h2>
+                <div id="barberAvatar" class="barber sleeping">
+                    <div class="icon">💤</div>
+                    <div id="barberStatusText" class="status">Thợ đang ngủ...</div>
+                </div>
+                <div id="cuttingSlot" class="cutting-slot empty">
+                    <span>Trống</span>
+                </div>
+            </div>
+
+            <!-- Khu vực ghế chờ FIFO -->
+            <div class="waiting-zone card">
+                <h2>Phòng Chờ - Hàng Đợi FIFO (Đầu hàng bên trái)</h2>
+                <div id="chairsContainer" class="chairs-grid">
+                    <!-- Ghế sẽ được render động bằng JS -->
+                </div>
+                <div id="leftNotification" class="left-banner hidden"></div>
+            </div>
+        </main>
+
+        <!-- Nhật ký hệ thống (Kernel/OS Logs) -->
+        <section class="logs-zone card">
+            <div class="logs-header">
+                <h2>📜 Nhật ký thực thi tiến trình (Process Logs)</h2>
+                <button id="btnClearLogs" class="btn small">Xóa log</button>
+            </div>
+            <div id="logConsole" class="log-console"></div>
+        </section>
+    </div>
+
+    <script src="client.js"></script>
+</body>
+
+</html>
