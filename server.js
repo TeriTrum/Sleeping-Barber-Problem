@@ -202,6 +202,16 @@ io.on('connection', (socket) => {
         logEvent(`Cập nhật cấu hình: ${MAX_CHAIRS} ghế chờ, thời gian cắt ${haircutDuration}ms`, 'system');
         broadcastState();
     });
+    socket.on('addConcurrentCustomers', () => {
+        logEvent('⚡ [RACE CONDITION] 2 khách hàng bước vào cửa tiệm CÙNG MỘT THỜI ĐIỂM!', 'warn');
+        
+        // Gọi 2 tiến trình đồng thời (không dùng setTimeout trễ như burst)
+        // Cả 2 cùng gọi lock(Mutex) trong cùng 1 tick của Event Loop
+        Promise.all([
+            customerArrives(),
+            customerArrives()
+        ]);
+    });
 });
 
 // Khởi động tiến trình thợ cắt tóc

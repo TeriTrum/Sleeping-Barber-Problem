@@ -2,6 +2,7 @@ const socket = io();
 
 // DOM Elements
 const btnAddOne = document.getElementById('btnAddOne');
+const btnAddConcurrent = document.getElementById('btnAddConcurrent');
 const btnAddBurst = document.getElementById('btnAddBurst');
 const btnAuto = document.getElementById('btnAuto');
 const btnApply = document.getElementById('btnApply');
@@ -25,6 +26,11 @@ let autoInterval = null;
 
 // Sự kiện nút bấm
 btnAddOne.addEventListener('click', () => socket.emit('addCustomer'));
+
+btnAddConcurrent.addEventListener('click', () => {
+    socket.emit('addConcurrentCustomers');
+});
+
 btnAddBurst.addEventListener('click', () => socket.emit('addBurstCustomers', 5));
 
 btnAuto.addEventListener('click', () => {
