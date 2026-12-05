@@ -124,7 +124,7 @@ async function barberProcess() {
         currentCustomer = nextCustomer;
         barberState = 'CUTTING';
         
-        logEvent(`✂️ Thợ gọi ${nextCustomer.name} (FIFO) vào ghế cắt. Ghế trống: ${freeSeats}/${MAX_CHAIRS}`, 'success');
+        logEvent(`Thợ gọi ${nextCustomer.name} (FIFO) vào ghế cắt. Ghế trống: ${freeSeats}/${MAX_CHAIRS}`, 'success');
         
         // 4. Báo hiệu thợ đã sẵn sàng và mở khóa Mutex
         barberSem.signal('Barber');
@@ -132,7 +132,7 @@ async function barberProcess() {
 
         // 5. Thực hiện cắt tóc (Critical Section ngoài Mutex)
         await sleep(haircutDuration);
-        logEvent(`✅ Đã cắt xong cho ${nextCustomer.name}.`, 'info');
+        logEvent(`Đã cắt xong cho ${nextCustomer.name}.`, 'info');
         currentCustomer = null;
         broadcastState();
     }
@@ -148,7 +148,7 @@ async function customerArrives() {
         color: `hsl(${Math.floor(Math.random() * 360)}, 75%, 55%)`
     };
 
-    logEvent(`🚶 ${customer.name} bước vào tiệm...`, 'info');
+    logEvent(`${customer.name} bước vào tiệm...`, 'info');
 
     // 1. Xin khóa Mutex để kiểm tra ghế trống
     await accessSeatsMutex.lock(customer.name);
@@ -157,7 +157,7 @@ async function customerArrives() {
         // 2a. Còn ghế trống -> Ngồi vào hàng đợi FIFO
         freeSeats--;
         waitingQueue.push(customer);
-        logEvent(`🪑 ${customer.name} ngồi vào ghế chờ (FIFO). Ghế trống còn: ${freeSeats}/${MAX_CHAIRS}`, 'info');
+        logEvent(`${customer.name} ngồi vào ghế chờ (FIFO). Ghế trống còn: ${freeSeats}/${MAX_CHAIRS}`, 'info');
         broadcastState();
 
         // Đánh thức thợ cắt tóc & nhả khóa Mutex
@@ -168,7 +168,7 @@ async function customerArrives() {
         await barberSem.wait(customer.name);
     } else {
         // 2b. Hết ghế -> Nhả khóa Mutex và rời đi
-        logEvent(`🚪 Hết ghế chờ! ${customer.name} bỏ về (unlock Mutex).`, 'error');
+        logEvent(`Hết ghế chờ! ${customer.name} bỏ về (unlock Mutex).`, 'error');
         accessSeatsMutex.unlock(customer.name);
         io.emit('customerLeft', customer);
     }
@@ -199,7 +199,7 @@ io.on('connection', (socket) => {
         if (speed) {
             haircutDuration = speed;
         }
-        logEvent(`⚙️ Cập nhật cấu hình: ${MAX_CHAIRS} ghế chờ, thời gian cắt ${haircutDuration}ms`, 'system');
+        logEvent(`Cập nhật cấu hình: ${MAX_CHAIRS} ghế chờ, thời gian cắt ${haircutDuration}ms`, 'system');
         broadcastState();
     });
 });

@@ -100,7 +100,7 @@ socket.on('stateUpdate', (state) => {
 
 // Thông báo khi khách bỏ về vì hết ghế
 socket.on('customerLeft', (customer) => {
-    leftNotification.textContent = `⚠️ ${customer.name} đã rời đi vì phòng chờ đầy!`;
+    leftNotification.textContent = `${customer.name} đã rời đi vì phòng chờ đầy!`;
     leftNotification.classList.remove('hidden');
     setTimeout(() => leftNotification.classList.add('hidden'), 3000);
 });
