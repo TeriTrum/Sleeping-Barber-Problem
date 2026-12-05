@@ -94,6 +94,11 @@ header p {
     color: #000;
 }
 
+.btn.danger {
+    background: var(--danger);
+    color: white;
+}
+
 .btn.secondary {
     background: #64748b;
 }
